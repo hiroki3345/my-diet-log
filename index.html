@@ -430,6 +430,35 @@ if(state.oikosPeachRevision!=='oikospeach-2026-11-29-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.mintiaRevision!=='mintia-2026-11-30-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-11-30: add Mintia Breeze Ultra Black (daily portion) from the label photo.
+    // Label per box (30 tablets, 22g): 71 kcal / P0.088 / F0.1-1.3 / C21 / sugars 0g.
+    // The user eats one box per week, so the daily portion is 1/7 box (about 4 tablets):
+    // 10 kcal / P0 / F0.2 / C3.0. Fat uses the upper end of the label range (unfavorable side).
+    // The label's "sugars 0g" is not total sugar: the sweetener (sorbitol) is counted in carbs,
+    // so sugar is set to the carb value as an upper estimate, per the user's rule.
+    const name='ミンティア ブリーズ ウルトラブラック（1日分・約4粒）';
+    const vals={cal:10,p:0,f:0.2,c:3,sugar:3,estimated:true};
+    if(!(state.foods||[]).some(f=>f.name===name)){(state.foods=state.foods||[]).push({id:uid(),name,...vals});}
+    // Backfill at the user's request: record the daily portion as a snack for each day
+    // from last Monday (2026-11-23) through today (2026-11-30). Duplicate prevention is
+    // by date + name; if the user later deletes an entry, this revision will not re-add it.
+    const dates=['2026-11-23','2026-11-24','2026-11-25','2026-11-26','2026-11-27','2026-11-28','2026-11-29','2026-11-30'];
+    state.days=state.days||{};
+    for(const date of dates){
+      const already=(state.meals||[]).some(m=>m.date===date&&m.name===name);
+      if(!already){
+        (state.meals=state.meals||[]).push({id:uid(),date,type:'間食',name,content:'',memo:'1箱30粒71kcalを1週間で消費する習慣から1日平均に換算。糖質は炭水化物と同値の上限推定、脂質は不利側。先週分として遡って登録',cal:10,p:0,f:0.2,c:3,sugar:3,estimated:true,photo:null});
+        const d=state.days[date]||{};d.checks={...(d.checks||{}),snack:true};state.days[date]=d;
+      }
+    }
+    state.mintiaRevision='mintia-2026-11-30-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
