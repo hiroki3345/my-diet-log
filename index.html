@@ -448,6 +448,20 @@ if(state.mikanRevision!=='mikan-2026-11-30-v1'){
     await persist(false);
   }catch(err){state=before;throw err}
 }
+if(state.gomaaeRevision!=='gomaae-2026-12-02-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-02: Green/yellow vegetables with sesame dressing (1 pack).
+    // Label verified 2026-12-02 (per pack: 89 kcal / P3.2 / F4.0 / C12.5,
+    // salt 1.3g; label lists no sugar/fiber, so sugar 7.2 stays an estimate).
+    // The food existed only on the user's device; add it if missing so the
+    // code-side master is complete without creating a duplicate.
+    const name='緑黄色野菜の胡麻和え（1パック）';
+    if(!(state.foods||[]).some(f=>f.name===name)){(state.foods=state.foods||[]).push({id:uid(),name,cal:89,p:3.2,f:4,c:12.5,sugar:7.2,estimated:true});}
+    state.gomaaeRevision='gomaae-2026-12-02-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
 
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
