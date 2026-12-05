@@ -417,6 +417,26 @@ if(state.oikosAcaiRevision!=='oikosacai-2026-11-28-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.oikosLycheeRevision!=='oikoslychee-2026-12-05-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-05: one-off snack record from the label photo, at the user's
+    // request. Oikos Lychee & Peach (seasonal, 113g cup): 85 kcal / P10.2 /
+    // F0 / C10.7 / salt 0.1g / Ca 120mg, all label values. The label has no
+    // sugar breakdown, so sugar is set to the carb value (upper estimate),
+    // the same convention as the other Oikos entries. NOT added to the food
+    // master; recorded directly as the snack of 2026-12-05.
+    const name='オイコス ライチ＆ピーチ（1カップ113g）';
+    const already=(state.meals||[]).some(m=>m.date==='2026-12-05'&&m.name===name);
+    if(!already){
+      (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-05',type:'間食',name,content:'',memo:'ラベル値。糖質は炭水化物と同値の上限推定。単発登録（食品一覧には追加しない）',cal:85,p:10.2,f:0,c:10.7,sugar:10.7,estimated:false,photo:null});
+      const d=state.days['2026-12-05']||{};d.checks={...(d.checks||{}),snack:true};state.days['2026-12-05']=d;
+    }
+    state.oikosLycheeRevision='oikoslychee-2026-12-05-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(state.oikosPeachRevision!=='oikospeach-2026-11-29-v1'){
   const before=structuredClone(state);
   try{
