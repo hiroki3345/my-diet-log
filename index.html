@@ -483,6 +483,27 @@ if(state.gomaaeRevision!=='gomaae-2026-12-02-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.mujiFishRevision!=='mujifish-2026-12-06-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-06: one-off dinner record from the label photos, at the user's
+    // request. MUJI frozen meal "White Fish in Olive Sauce with Grilled
+    // Vegetables & Mixed Grain Rice" (1 pack 245g): 355 kcal / P13.5 /
+    // F14.0 / C45.57 / sugar 42.14 / fiber 3.43 / salt 2.2g, all label
+    // values (the label lists sugar and fiber, so no upper estimate).
+    // NOT added to the food master; recorded directly as the dinner of
+    // 2026-12-06.
+    const name='無印良品 白身魚のオリーブソースとグリル野菜（1袋245g）';
+    const already=(state.meals||[]).some(m=>m.date==='2026-12-06'&&m.name===name);
+    if(!already){
+      (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-06',type:'夕食',name,content:'',memo:'ラベル値（糖質・繊維の内訳あり）。単発登録（食品一覧には追加しない）',cal:355,p:13.5,f:14,c:45.57,sugar:42.14,estimated:false,photo:null});
+      const d=state.days['2026-12-06']||{};d.checks={...(d.checks||{}),dinner:true};state.days['2026-12-06']=d;
+    }
+    state.mujiFishRevision='mujifish-2026-12-06-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
