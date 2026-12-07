@@ -483,42 +483,32 @@ if(state.gomaaeRevision!=='gomaae-2026-12-02-v1'){
   }catch(err){state=before;throw err}
 }
 
-if(state.mujiFishRevision!=='mujifish-2026-12-06-v1'){
+if(state.famimaRevision!=='famima-2026-12-07-v1'){
   const before=structuredClone(state);
   try{
-    // 2026-12-06: one-off dinner record from the label photos, at the user's
-    // request. MUJI frozen meal "White Fish in Olive Sauce with Grilled
-    // Vegetables & Mixed Grain Rice" (1 pack 245g): 355 kcal / P13.5 /
-    // F14.0 / C45.57 / sugar 42.14 / fiber 3.43 / salt 2.2g, all label
-    // values (the label lists sugar and fiber, so no upper estimate).
-    // NOT added to the food master; recorded directly as the dinner of
-    // 2026-12-06.
-    const name='無印良品 白身魚のオリーブソースとグリル野菜（1袋245g）';
-    const already=(state.meals||[]).some(m=>m.date==='2026-12-06'&&m.name===name);
-    if(!already){
-      (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-06',type:'夕食',name,content:'',memo:'ラベル値（糖質・繊維の内訳あり）。単発登録（食品一覧には追加しない）',cal:355,p:13.5,f:14,c:45.57,sugar:42.14,estimated:false,photo:null});
-      const d=state.days['2026-12-06']||{};d.checks={...(d.checks||{}),dinner:true};state.days['2026-12-06']=d;
+    // 2026-12-07: two FamilyMart (Famimar KITCHEN) items from the user's
+    // label photos, registered at his request. All values are label values.
+    // 1) 1/3-day vegetable salad with chicken (dressing sold separately and
+    // NOT included in these values): per pack 53 kcal / P5.8 / F1.2 /
+    // C6.7 (sugar 3.1 / fiber 3.6) / salt 0.4g.
+    // 2) Salad chicken teriyaki flavor, 100g pack (Prima Foods): per pack
+    // 127 kcal / P21.1 / F2.9 / C4.2 (sugar 3.8 / fiber 0.4) / salt 1.6g.
+    // Both go into the food master, and both are also recorded as today's
+    // (2026-12-07) lunch, which is what he bought them for.
+    const salad='ファミマル 1/3日分の野菜サラダ（1パック）';
+    const chicken='ファミマル 国産鶏のサラダチキン てりやき味（100g）';
+    if(!(state.foods||[]).some(f=>f.name===salad)){(state.foods=state.foods||[]).push({id:uid(),name:salad,cal:53,p:5.8,f:1.2,c:6.7,sugar:3.1,estimated:false});}
+    if(!(state.foods||[]).some(f=>f.name===chicken)){(state.foods=state.foods||[]).push({id:uid(),name:chicken,cal:127,p:21.1,f:2.9,c:4.2,sugar:3.8,estimated:false});}
+    const lunchItems=[
+      {name:salad,cal:53,p:5.8,f:1.2,c:6.7,sugar:3.1},
+      {name:chicken,cal:127,p:21.1,f:2.9,c:4.2,sugar:3.8}
+    ];
+    for(const it of lunchItems){
+      const already=(state.meals||[]).some(m=>m.date==='2026-12-07'&&m.type==='昼食'&&m.name===it.name);
+      if(!already){(state.meals=state.meals||[]).push({id:uid(),date:'2026-12-07',type:'昼食',name:it.name,content:'',memo:'ラベル値（2026-12-07の写真で確認）',cal:it.cal,p:it.p,f:it.f,c:it.c,sugar:it.sugar,estimated:false,photo:null});}
     }
-    state.mujiFishRevision='mujifish-2026-12-06-v1';
-    await persist(false);
-  }catch(err){state=before;throw err}
-}
-
-if(state.oikosAcai2Revision!=='oikosacai2-2026-12-06-v1'){
-  const before=structuredClone(state);
-  try{
-    // 2026-12-06: at the user's request, record the Oikos Acai Bowl again
-    // as a one-off, this time as part of the dinner of 2026-12-06. Values
-    // are identical to the 2026-11-28 one-off registration (label values:
-    // 84 kcal / P10.2 / F0 / C10.5; sugar has no label breakdown, so it is
-    // the carb value as an upper estimate). NOT added to the food master.
-    const name='オイコス アサイーボウル（1カップ113g）';
-    const already=(state.meals||[]).some(m=>m.date==='2026-12-06'&&m.type==='夕食'&&m.name===name);
-    if(!already){
-      (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-06',type:'夕食',name,content:'',memo:'ラベル値。糖質は炭水化物と同値の上限推定。単発登録（食品一覧には追加しない）',cal:84,p:10.2,f:0,c:10.5,sugar:10.5,estimated:false,photo:null});
-      const d=state.days['2026-12-06']||{};d.checks={...(d.checks||{}),dinner:true};state.days['2026-12-06']=d;
-    }
-    state.oikosAcai2Revision='oikosacai2-2026-12-06-v1';
+    const d=state.days['2026-12-07']||{};d.checks={...(d.checks||{}),lunch:true};state.days['2026-12-07']=d;
+    state.famimaRevision='famima-2026-12-07-v1';
     await persist(false);
   }catch(err){state=before;throw err}
 }
