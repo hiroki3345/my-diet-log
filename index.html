@@ -530,6 +530,20 @@ if(state.famimaRevision!=='famima-2026-12-07-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.vanillaRevision!=='vanilla-2026-12-09-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-09: TOPVALU Greek yogurt vanilla, registered at the user's
+    // request from his label photo (per 110g cup: 84 kcal / P9.8 / F0.1 /
+    // C11.2 (sugar 10.9 / fiber 0.3) / salt 0.1g / Ca 103mg, all label
+    // values). Add it to the food master if missing.
+    const name='トップバリュ ギリシャヨーグルト バニラ（1個110g）';
+    if(!(state.foods||[]).some(f=>f.name===name)){(state.foods=state.foods||[]).push({id:uid(),name,cal:84,p:9.8,f:0.1,c:11.2,sugar:10.9,estimated:false});}
+    state.vanillaRevision='vanilla-2026-12-09-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
