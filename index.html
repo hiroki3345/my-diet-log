@@ -591,6 +591,19 @@ if(state.veg20261211Revision!=='veg-2026-12-11-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.veg20261212Revision!=='veg-2026-12-12-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-12: at the user's request, the last 1/3 of the 500g nabe
+    // vegetable pack (about 170g, expiry today) into that evening's
+    // dinner record, same estimated values as 2026-12-10/11.
+    const vegName='鍋用野菜（500gパックの約1/3・約170g）';
+    if(!(state.meals||[]).some(m=>m.date==='2026-12-12'&&m.name===vegName)){(state.meals=state.meals||[]).push({id:uid(),date:'2026-12-12',type:'夕食',name:vegName,content:'',memo:'',cal:28,p:1.7,f:0.3,c:8,sugar:4.5,estimated:true,photo:null});}
+    state.veg20261212Revision='veg-2026-12-12-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
@@ -606,6 +619,6 @@ if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.starts
 </script><script>
 // Offline shell cache; no user records are sent to the server.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=228', {scope:'./'}).catch(console.warn));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=229', {scope:'./'}).catch(console.warn));
 }
 </script></body></html>
