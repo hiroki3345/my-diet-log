@@ -606,6 +606,18 @@ if(state.veg20261212Revision!=='veg-2026-12-12-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.cookie20261213Revision!=='cookie-2026-12-13-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-13: label photo verified. Low-carb protein cookie, 6 pieces (18g):
+    // 92kcal / P4.3 / F5.1 / C7.8 / sugar 6.5 (label values).
+    const foodName='低糖質プロテインクッキー6枚';
+    if(!(state.foods||[]).some(f=>f.name===foodName)){(state.foods=state.foods||[]).push({id:uid(),name:foodName,cal:92,p:4.3,f:5.1,c:7.8,sugar:6.5,estimated:false});}
+    state.cookie20261213Revision='cookie-2026-12-13-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
@@ -621,6 +633,6 @@ if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.starts
 </script><script>
 // Offline shell cache; no user records are sent to the server.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=229', {scope:'./'}).catch(console.warn));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=230', {scope:'./'}).catch(console.warn));
 }
 </script></body></html>
