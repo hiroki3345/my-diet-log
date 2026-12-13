@@ -618,6 +618,29 @@ if(state.cookie20261213Revision!=='cookie-2026-12-13-v1'){
   }catch(err){state=before;throw err}
 }
 
+
+if(state.dinner20261213Revision!=='dinner-2026-12-13-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-13: label photos verified, tonight's dinner only (not food master).
+    // MUJI spice chicken 258g: 285kcal/P14.0/F6.9/C43.9/sugar39.7.
+    // Moyashi 200g: 30/P3.6/F0.2/C4.8/sugar2.2. Cut gobo/carrot 100g:
+    // 51/P1.6/F0.1/C13.7, sugar upper estimate 13.7.
+    const items=[
+      {name:'無印 スパイスチキンと彩りサラダ（258g）',cal:285,p:14.0,f:6.9,c:43.9,sugar:39.7,estimated:false},
+      {name:'緑豆もやし200g',cal:30,p:3.6,f:0.2,c:4.8,sugar:2.2,estimated:false},
+      {name:'切りごぼう・にんじん100g',cal:51,p:1.6,f:0.1,c:13.7,sugar:13.7,estimated:true}
+    ];
+    for(const it of items){
+      if(!(state.meals||[]).some(m=>m.date==='2026-12-13'&&m.type==='夕食'&&m.name===it.name)){
+        (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-13',type:'夕食',name:it.name,content:'',memo:'',cal:it.cal,p:it.p,f:it.f,c:it.c,sugar:it.sugar,estimated:it.estimated,photo:null});
+      }
+    }
+    state.dinner20261213Revision='dinner-2026-12-13-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
@@ -633,6 +656,6 @@ if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.starts
 </script><script>
 // Offline shell cache; no user records are sent to the server.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=230', {scope:'./'}).catch(console.warn));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=231', {scope:'./'}).catch(console.warn));
 }
 </script></body></html>
