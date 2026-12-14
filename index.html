@@ -94,7 +94,7 @@ function showBackupRecovery(backups){
 }
 function exportBackup(){download('diet-backup-'+today()+'.json',JSON.stringify({format:'my-diet-log',schemaVersion:1,exportedAt:new Date().toISOString(),data:state},null,2),'application/json')}function initDB(){return new Promise((res,rej)=>{let r=indexedDB.open('my-diet-log',1);r.onupgradeneeded=()=>r.result.createObjectStore('state');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}function read(){return new Promise((res,rej)=>{let r=db.transaction('state').objectStore('state').get('main');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}function merge(x){return {...structuredClone(defaults),...x,settings:{...defaults.settings,...x.settings},healthCheck:{...defaults.healthCheck,...(x.healthCheck||{})},checkDefs:x.checkDefs||structuredClone(defaults.checkDefs)}}
 
-const WEEKLY_START='2026-11-03',SCHEDULE_REV='measurement-2026-11-23-v1',MEASURE_START='2026-11-23',MEASURE_END='2026-12-06';
+const WEEKLY_TEMPLATE=Array.from({length:7},()=>({gym:false,text:''}));const WEEKLY_START='2026-11-03',SCHEDULE_REV='measurement-2026-11-23-v1',MEASURE_START='2026-11-23',MEASURE_END='2026-12-06';
 function weight7(s){const a=state.weights.filter(x=>x.date>=shift(s,-6)&&x.date<=s&&Number.isFinite(Number(x.kg)));return a.length?{avg:a.reduce((v,x)=>v+Number(x.kg),0)/a.length,count:a.length}:null}
 function measurementPolicy(){return `<section class="card"><h2>現在の方針（12/6判定後）</h2><p>計測フェーズは終了しました。12/6の判定で<strong>基本ルールは継続</strong>になりました。運動量は増やさず、平日 ${num(state.settings.stepWeekday).toLocaleString()}歩・休日 ${num(state.settings.stepWeekend).toLocaleString()}歩を維持し、<strong>ジムは任意（義務なし）</strong>です。</p><ol><li>休日も含め毎日食事を記録。概算でも可</li><li>タンパク質は下限80gを目安に、判定は週平均90g前後で見る。昼食は30g以上を目安に無理なく組み合わせる</li><li>夕食のサラダチキンは外す（昼の定番分は残す）。1日の合計が95g前後と軽くなりそうな日は、夕食に半袋残して下限80gを守る</li><li>間食は「間食」として記録する</li><li>朝散歩は任意（15〜20分、起床時刻は変えない）。行かない日も未実施扱いしない</li></ol><p>体重は7日平均で判定します。次の中間判定は12/20の夜です。通常食（パックご飯＋ハンバーグなど）への切り替えは<strong>7日平均62kg（第1目標）に到達してから</strong>で、到達した日から週2回の通常食日を開始します。（2026-12-07に64.5kgから62kgへ変更）それまでは、買い物で買った候補を夕食の1枠と同カロリー内で置き換える試食だけ可能です（通常食日とは別）。</p><p class="muted">${num(state.settings.calMin)}〜${num(state.settings.calMax)}kcal/日は成人には非常に少ない水準です。さらに減らさず、継続する際は医師や管理栄養士に相談してください。</p></section>`}
 function initialWeekly(){return Object.fromEntries(WEEKLY_TEMPLATE.map((p,i)=>['weekday'+i,structuredClone(p)]))}
@@ -716,6 +716,6 @@ if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.starts
 </script><script>
 // Offline shell cache; no user records are sent to the server.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=235', {scope:'./'}).catch(console.warn));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=236', {scope:'./'}).catch(console.warn));
 }
 </script></body></html>
