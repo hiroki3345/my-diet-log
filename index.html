@@ -799,7 +799,7 @@ if(state.qbbLemon20261220Revision!=='qbb-lemon-2026-12-20-v1'){
   }catch(err){state=before;throw err}
 }
 
-if(state.oikosLychee20261221Revision!=='oikos-lychee-2026-12-21-v1'){
+if(state.oikosLychee20261221Revision!=='oikos-lychee-2026-12-21-v2'){
   const before=structuredClone(state);
   try{
     // 2026-12-21: Oikos Lychee & Peach in dinner only (not added to the
@@ -809,7 +809,7 @@ if(state.oikosLychee20261221Revision!=='oikos-lychee-2026-12-21-v1'){
     if(!(state.meals||[]).some(m=>m.date==='2026-12-21'&&m.type==='夕食'&&m.name===name)){
       (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-21',type:'夕食',name:name,content:'',memo:'ラベル値。糖質は炭水化物と同値の上限推定。単発登録（食品一覧には追加しない）',cal:85,p:10.2,f:0,c:10.7,sugar:10.7,estimated:false,photo:null});
     }
-    state.oikosLychee20261221Revision='oikos-lychee-2026-12-21-v1';
+    state.oikosLychee20261221Revision='oikos-lychee-2026-12-21-v2';
     await persist(false);
   }catch(err){state=before;throw err}
 }
@@ -829,6 +829,6 @@ if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.starts
 </script><script>
 // Offline shell cache; no user records are sent to the server.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=243', {scope:'./'}).catch(console.warn));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=244', {scope:'./'}).catch(console.warn));
 }
 </script></body></html>
