@@ -3,7 +3,7 @@
 // registrations reach the installed app, and keep the last fetched
 // page available offline. App data lives in IndexedDB and is not
 // touched here.
-const CACHE = 'my-diet-log-page-v1';
+const CACHE = 'my-diet-log-page-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -14,10 +14,6 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
-    // Reload open pages once so a page still showing an old copy
-    // picks up the newest version right away.
-    const clients = await self.clients.matchAll({ type: 'window' });
-    await Promise.all(clients.map((client) => client.navigate(client.url).catch(() => {})));
   })());
 });
 
