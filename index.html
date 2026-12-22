@@ -749,6 +749,21 @@ if(state.r1greek20261214Revision!=='r1greek-2026-12-14-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.lemonHoney20261222Revision!=='lemon-honey-2026-12-22-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-22: lemon honey, 2 teaspoons, added to the food list at
+    // user request. Estimate from honey: 1 tsp about 21kcal / sugar5.7,
+    // so 2 tsp = 42kcal / P0 / F0 / C11.6 / sugar11.4.
+    const name='レモンはちみつ漬け 小さじ2';
+    if(!(state.foods||[]).some(f=>f.name===name)){
+      (state.foods=state.foods||[]).push({id:uid(),name:name,cal:42,p:0,f:0,c:11.6,sugar:11.4,estimated:true});
+    }
+    state.lemonHoney20261222Revision='lemon-honey-2026-12-22-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(state.meals20261219Revision!=='meals-2026-12-19-v1'){
   const before=structuredClone(state);
   try{
@@ -844,6 +859,6 @@ if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.starts
 </script><script>
 // Offline shell cache; no user records are sent to the server.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=247', {scope:'./'}).catch(console.warn));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=248', {scope:'./'}).catch(console.warn));
 }
 </script></body></html>
