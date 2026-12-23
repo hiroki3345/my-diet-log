@@ -862,6 +862,24 @@ if(state.yosenabe20261223Revision!=='yosenabe-2026-12-23-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.kinuTofu20261223Revision!=='kinu-tofu-2026-12-23-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-23: Lawson VALUE LINE silken tofu 150g x3, one per dinner
+    // on 2026-12-23, 24 and 25. Dinner only, not in the food list.
+    // Label per 150g: 81kcal / P7.7 / F4.4 / C3.3 (sugar not listed,
+    // registered as upper estimate sugar = carbs).
+    const name='絹豆腐150g';
+    for(const date of ['2026-12-23','2026-12-24','2026-12-25']){
+      if(!(state.meals||[]).some(m=>m.date===date&&m.type==='夕食'&&m.name===name)){
+        (state.meals=state.meals||[]).push({id:uid(),date:date,type:'夕食',name:name,content:'',memo:'ローソン VALUE LINE 絹 150g×3。ラベル表示 81kcal/P7.7/F4.4/C3.3、糖質は炭水化物＝糖質の上限推定。単発登録（食品一覧には追加しない）',cal:81,p:7.7,f:4.4,c:3.3,sugar:3.3,estimated:true,photo:null});
+      }
+    }
+    state.kinuTofu20261223Revision='kinu-tofu-2026-12-23-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
