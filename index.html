@@ -880,6 +880,21 @@ if(state.kinuTofu20261223Revision!=='kinu-tofu-2026-12-23-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.butaKimchi20261223Revision!=='buta-kimchi-2026-12-23-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-23: TOPVALU pork kimchi 130g added to dinner only,
+    // not in the food list. 108kcal / P10.3 / F3.6 / C9.8,
+    // sugar registered as upper estimate sugar = carbs.
+    const name='豚キムチ130g';
+    if(!(state.meals||[]).some(m=>m.date==='2026-12-23'&&m.type==='夕食'&&m.name===name)){
+      (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-23',type:'夕食',name:name,content:'',memo:'トップバリュ 豚キムチ130g。108kcal/P10.3/F3.6/C9.8、糖質は炭水化物＝糖質の上限推定。単発登録（食品一覧には追加しない）',cal:108,p:10.3,f:3.6,c:9.8,sugar:9.8,estimated:true,photo:null});
+    }
+    state.butaKimchi20261223Revision='buta-kimchi-2026-12-23-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
