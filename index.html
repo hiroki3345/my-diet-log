@@ -844,6 +844,24 @@ if(state.nabeYasai20261222Revision!=='nabe-yasai-2026-12-22-v3'){
   }catch(err){state=before;throw err}
 }
 
+if(state.yosenabe20261223Revision!=='yosenabe-2026-12-23-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-23: 寄せ鍋野菜 4品目MIX 320g split over two dinners
+    // (2026-12-23 and 2026-12-24), dinner only, not in the food list.
+    // Label per bag: 109kcal / P10.2 / F3.8 / C12.5 / sugar4.5,
+    // so half (160g) = 55kcal / P5.1 / F1.9 / C6.3 / sugar2.3.
+    const name='寄せ鍋野菜4品目MIX 1/2（160g）';
+    for(const date of ['2026-12-23','2026-12-24']){
+      if(!(state.meals||[]).some(m=>m.date===date&&m.type==='夕食'&&m.name===name)){
+        (state.meals=state.meals||[]).push({id:uid(),date:date,type:'夕食',name:name,content:'',memo:'1袋320g（109kcal/P10.2/F3.8/C12.5/糖質4.5）を2日に分けて半分ずつ。単発登録（食品一覧には追加しない）',cal:55,p:5.1,f:1.9,c:6.3,sugar:2.3,estimated:false,photo:null});
+      }
+    }
+    state.yosenabe20261223Revision='yosenabe-2026-12-23-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
