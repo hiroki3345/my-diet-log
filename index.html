@@ -988,6 +988,23 @@ if(state.melogold20261227Revision!=='melogold-2026-12-27-v1'){
   }catch(err){state=before;throw err}
 }
 
+
+if(state.oikosPeachTypeFix20261227Revision!=='oikos-peach-type-fix-2026-12-27-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-27: fix a garbled meal type on the Oikos Peach record
+    // to dinner. Only that record is touched; if it is already
+    // dinner, nothing changes.
+    (state.meals||[]).forEach(m=>{
+      if(m.date==='2026-12-27'&&typeof m.name==='string'&&m.name.startsWith('オイコス ピーチ')&&m.type!=='夕食'){
+        m.type='夕食';
+      }
+    });
+    state.oikosPeachTypeFix20261227Revision='oikos-peach-type-fix-2026-12-27-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
