@@ -1031,6 +1031,32 @@ if(state.joumonDinner20261228Revision!=='joumon-dinner-2026-12-28-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.joumonVeggieWrapsFix20261228Revision!=='joumon-veggie-wraps-fix-2026-12-28-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-28: the vegetable wraps turned out to be thick
+    // pork-belly wraps (seen in a photo), so raise the four
+    // wrap items from joumon-dinner-2026-12-28-v1 to more
+    // generous estimates. Only those records are touched.
+    const updates=[
+      {name:'野菜巻き アスパラ1本',cal:140,p:6,f:11,c:3,sugar:2},
+      {name:'レタス巻き1本（10cm）',cal:180,p:8,f:15,c:4,sugar:3},
+      {name:'野菜巻き オクラ2つ',cal:110,p:5,f:9,c:3,sugar:2},
+      {name:'野菜巻き 紅生姜2つ',cal:120,p:5,f:10,c:5,sugar:4},
+    ];
+    updates.forEach(it=>{
+      (state.meals||[]).forEach(m=>{
+        if(m.date==='2026-12-28'&&m.type==='夕食'&&m.name===it.name){
+          m.cal=it.cal;m.p=it.p;m.f=it.f;m.c=it.c;m.sugar=it.sugar;m.estimated=true;
+          m.memo='推定値（不利側に多め）'+it.cal+'kcal/P'+it.p+'/F'+it.f+'/C'+it.c+'/糖質'+it.sugar+'。単発登録（食品一覧には追加しない）';
+        }
+      });
+    });
+    state.joumonVeggieWrapsFix20261228Revision='joumon-veggie-wraps-fix-2026-12-28-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
@@ -1046,6 +1072,6 @@ if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.starts
 </script><script>
 // Offline shell cache; no user records are sent to the server.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=249', {scope:'./'}).catch(console.warn));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=250', {scope:'./'}).catch(console.warn));
 }
 </script></body></html>
