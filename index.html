@@ -1085,6 +1085,20 @@ if(state.musashinoUdon20261230Revision!=='musashino-udon-2026-12-30-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.eggTart20261230Revision!=='egg-tart-2026-12-30-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-30: egg tart (custard cream), 1 piece, snack only,
+    // not added to the food list. Generous estimate (estimated:true).
+    const it={name:'エッグタルト（カスタードクリーム）1個',cal:280,p:5,f:14,c:34,sugar:32};
+    if(!(state.meals||[]).some(m=>m.date==='2026-12-30'&&m.type==='間食'&&m.name===it.name)){
+      (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-30',type:'間食',name:it.name,content:'',memo:'推定値（不利側にかなり多め）'+it.cal+'kcal/P'+it.p+'/F'+it.f+'/C'+it.c+'/糖質'+it.sugar+'。単発登録（食品一覧には追加しない）',cal:it.cal,p:it.p,f:it.f,c:it.c,sugar:it.sugar,estimated:true,photo:null});
+    }
+    state.eggTart20261230Revision='egg-tart-2026-12-30-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
