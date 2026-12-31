@@ -1143,6 +1143,20 @@ if(state.meatSlice20261231Revision!=='meat-slice-2026-12-31-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.konnyaku20261231Revision!=='konnyaku-2026-12-31-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-31: gifted konnyaku nimono, 1 piece eaten, dinner only,
+    // not added to the food list. Generous estimate incl. sauce.
+    const it={name:'こんにゃくの煮物1本（貰い物）',cal:30,p:0.5,f:0,c:6,sugar:5};
+    if(!(state.meals||[]).some(m=>m.date==='2026-12-31'&&m.type==='夕食'&&m.name===it.name)){
+      (state.meals=state.meals||[]).push({id:uid(),date:'2026-12-31',type:'夕食',name:it.name,content:'',memo:'推定値（不利側に多め、煮汁込み）'+it.cal+'kcal/P'+it.p+'/F'+it.f+'/C'+it.c+'/糖質'+it.sugar+'。単発登録（食品一覧には追加しない）',cal:it.cal,p:it.p,f:it.f,c:it.c,sugar:it.sugar,estimated:true,photo:null});
+    }
+    state.konnyaku20261231Revision='konnyaku-2026-12-31-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
