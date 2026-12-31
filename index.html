@@ -1114,6 +1114,21 @@ if(state.pondeKokuto20261230Revision!=='ponde-kokuto-2026-12-30-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.lipovitanD20261231Revision!=='lipovitan-d-2026-12-31-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2026-12-31: Lipovitan D 1 bottle (100mL), food list only at user
+    // request (gifted, not drunk yet). 74kcal is the Taisho official
+    // value; sugar/carb 18.5g is derived from calories, so estimated.
+    const name='リポビタンD 1本（100mL）';
+    if(!(state.foods||[]).some(f=>f.name===name)){
+      (state.foods=state.foods||[]).push({id:uid(),name:name,cal:74,p:0,f:0,c:18.5,sugar:18.5,estimated:true});
+    }
+    state.lipovitanD20261231Revision='lipovitan-d-2026-12-31-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
