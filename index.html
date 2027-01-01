@@ -1206,6 +1206,25 @@ if(state.dinner20270101Revision!=='dinner-2027-01-01-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.dinner20270101bRevision!=='dinner-2027-01-01-v2'){
+  const before=structuredClone(state);
+  try{
+    // 2027-01-01 dinner addition: kamaboko 2 slices, mentaiko 1,
+    // dinner only, not added to the food list. Generous estimates.
+    const items=[
+      {name:'かまぼこ2切れ（貰い物）',cal:40,p:4,f:0.2,c:5,sugar:4},
+      {name:'明太子1個（貰い物）',cal:50,p:7,f:2,c:2,sugar:1}
+    ];
+    for(const it of items){
+      if(!(state.meals||[]).some(m=>m.date==='2027-01-01'&&m.type==='夕食'&&m.name===it.name)){
+        (state.meals=state.meals||[]).push({id:uid(),date:'2027-01-01',type:'夕食',name:it.name,content:'',memo:'推定値（不利側に多め）'+it.cal+'kcal/P'+it.p+'/F'+it.f+'/C'+it.c+'/糖質'+it.sugar+'。単発登録（食品一覧には追加しない）',cal:it.cal,p:it.p,f:it.f,c:it.c,sugar:it.sugar,estimated:true,photo:null});
+      }
+    }
+    state.dinner20270101bRevision='dinner-2027-01-01-v2';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
