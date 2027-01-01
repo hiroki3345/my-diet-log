@@ -3,7 +3,7 @@
 // registrations reach the installed app, and keep the last fetched
 // page available offline. App data lives in IndexedDB and is not
 // touched here.
-const CACHE = 'my-diet-log-page-v19';
+const CACHE = 'my-diet-log-page-v20';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

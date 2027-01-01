@@ -1185,6 +1185,27 @@ if(state.eggSoupList20261231Revision!=='egg-soup-list-2026-12-31-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.dinner20270101Revision!=='dinner-2027-01-01-v1'){
+  const before=structuredClone(state);
+  try{
+    // 2027-01-01 dinner, gifted items eaten, dinner only, not added
+    // to the food list. Generous estimates.
+    const items=[
+      {name:'肉のスライス2枚（貰い物）',cal:200,p:12,f:16,c:4,sugar:4},
+      {name:'昆布の煮物2個（貰い物）',cal:40,p:1,f:0,c:8,sugar:6},
+      {name:'なます全部（貰い物）',cal:90,p:1,f:0,c:20,sugar:18},
+      {name:'みかん1個',cal:45,p:0.7,f:0.1,c:11,sugar:9}
+    ];
+    for(const it of items){
+      if(!(state.meals||[]).some(m=>m.date==='2027-01-01'&&m.type==='夕食'&&m.name===it.name)){
+        (state.meals=state.meals||[]).push({id:uid(),date:'2027-01-01',type:'夕食',name:it.name,content:'',memo:'推定値（不利側に多め）'+it.cal+'kcal/P'+it.p+'/F'+it.f+'/C'+it.c+'/糖質'+it.sugar+'。単発登録（食品一覧には追加しない）',cal:it.cal,p:it.p,f:it.f,c:it.c,sugar:it.sugar,estimated:true,photo:null});
+      }
+    }
+    state.dinner20270101Revision='dinner-2027-01-01-v1';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
