@@ -1238,6 +1238,27 @@ if(state.lunch20270102Revision!=='lunch-2027-01-02-v1'){
   }catch(err){state=before;throw err}
 }
 
+if(state.lunch20270102bRevision!=='lunch-2027-01-02-v2'){
+  const before=structuredClone(state);
+  try{
+    // 2027-01-02 lunch, osechi tray in photo, lunch only.
+    const items=[
+      {name:'明太子2個（貰い物）',cal:100,p:14,f:4,c:4,sugar:2},
+      {name:'かまぼこ3切れ（貰い物）',cal:60,p:6,f:0.3,c:8,sugar:6},
+      {name:'田作り（貰い物）',cal:60,p:4,f:2,c:8,sugar:7},
+      {name:'イカ黄金（貰い物）',cal:40,p:4,f:0.5,c:4,sugar:3},
+      {name:'昆布の佃煮（貰い物）',cal:40,p:1,f:0,c:9,sugar:7}
+    ];
+    for(const it of items){
+      if(!(state.meals||[]).some(m=>m.date==='2027-01-02'&&m.type==='昼食'&&m.name===it.name)){
+        (state.meals=state.meals||[]).push({id:uid(),date:'2027-01-02',type:'昼食',name:it.name,content:'',memo:'推定値（不利側に多め）'+it.cal+'kcal/P'+it.p+'/F'+it.f+'/C'+it.c+'/糖質'+it.sugar+'。単発登録（食品一覧には追加しない）',cal:it.cal,p:it.p,f:it.f,c:it.c,sugar:it.sugar,estimated:true,photo:null});
+      }
+    }
+    state.lunch20270102bRevision='lunch-2027-01-02-v2';
+    await persist(false);
+  }catch(err){state=before;throw err}
+}
+
 if(!state.planHistory){let hasWeek=Object.keys(state.plans||{}).some(k=>k.startsWith('weekday'));if(!hasWeek){state.plans={...state.plans,...initialWeekly()};state.planHistory=[{from:WEEKLY_START,week:initialWeekly()}]}else{state.planHistory=[{from:WEEKLY_START,week:Object.fromEntries(Array.from({length:7},(_,i)=>['weekday'+i,structuredClone(state.plans['weekday'+i]||{gym:false,text:''})]))}]};await persist(false);}if(state.scheduleRevision!==SCHEDULE_REV){
   // Keep all historical schedule revisions and actual records; replace only recurring future plan.
   state.planHistoryArchive=state.planHistoryArchive||[];
